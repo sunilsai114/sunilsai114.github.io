@@ -247,8 +247,8 @@
   @media (max-width:900px){ .shots{ grid-template-columns:1fr; } .shot .ph{ height:auto; } .shot img{ max-height:420px; } }
 
   /* reveal */
-  .rv{ opacity:0; transform:translateY(24px); transition:opacity .8s ease, transform .8s ease; }
-  .rv.in{ opacity:1; transform:none; }
+  .js .rv{ opacity:0; transform:translateY(24px); transition:opacity .8s ease, transform .8s ease; }
+  .js .rv.in{ opacity:1; transform:none; }
 
   @media (max-width:900px){
     .loop{ grid-template-columns:1fr 1fr; }
@@ -262,7 +262,6 @@
   @media (max-width:600px){
     section{ padding:80px 0; }
     .loop, .grid4{ grid-template-columns:1fr; }
-    nav li:nth-child(n+4){ display:none; }
     #hero{ min-height:100vh; min-height:100svh; padding:92px 0 270px; }
     .status{ font-size:11px; padding:6px 10px; margin-bottom:18px; }
     .tagline{ font-size:15.5px; margin-bottom:12px; }
@@ -275,20 +274,204 @@
     #sim{ inset:auto 0 0 0; -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 22%); mask-image:linear-gradient(180deg, transparent 0, #000 22%); }
   }
   @media (prefers-reduced-motion:reduce){
-    html{ scroll-behavior:auto; } .rv{ opacity:1; transform:none; transition:none; } .brand i{ animation:none; }
+    html{ scroll-behavior:auto; } .js .rv{ opacity:1; transform:none; transition:none; } .brand i{ animation:none; }
+  }
+
+  /* ===== motion + UX enhancements ===== */
+  .skip{ position:fixed; left:12px; top:-70px; z-index:40; background:var(--mint); color:var(--ink); padding:10px 16px; font-family:'Space Grotesk',sans-serif; font-weight:600; transition:top .2s; }
+  .skip:focus{ top:12px; }
+  .progress{ position:fixed; top:0; left:0; right:0; height:2px; z-index:30; background:var(--mint); transform-origin:0 50%; transform:scaleX(var(--p,0)); pointer-events:none; }
+
+  /* nav: active section */
+  nav li a{ position:relative; padding:6px 0; white-space:nowrap; }
+  nav li a::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--mint); transform:scaleX(0); transform-origin:0 50%; transition:transform .3s; }
+  nav li a.active{ color:var(--paper); }
+  nav li a.active::after, nav li a:hover::after{ transform:scaleX(1); }
+
+  /* hero entrance + scroll parallax */
+  @keyframes rise{ from{ opacity:0; transform:translateY(26px); } to{ opacity:1; transform:none; } }
+  @keyframes fade{ from{ opacity:0; } to{ opacity:1; } }
+  .js #hero .status, .js #hero .tagline, .js #hero h1, .js #hero .sub, .js #hero .cta{ animation:rise .9s cubic-bezier(.2,.7,.2,1) both; }
+  .js #hero .status{ animation-delay:.15s; } .js #hero .tagline{ animation-delay:.3s; } .js #hero h1{ animation-delay:.45s; }
+  .js #hero .sub{ animation-delay:.65s; } .js #hero .cta{ animation-delay:.8s; }
+  .js .hud, .js .simbtn, .js .scrollcue{ animation:fade 1s ease 1.5s both; }
+  #hero .wrap{ transform:translateY(calc(var(--sp,0) * -60px)); opacity:calc(1 - var(--sp,0) * 1.2); }
+  .hud{ bottom:62px; font-size:12px; padding:10px 14px; background:rgba(10,10,10,.66); border:1px solid var(--ink-line); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+  .simbtn{
+    position:absolute; right:24px; bottom:16px; z-index:3; font-family:var(--mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--paper-dim); background:rgba(10,10,10,.6); border:1px solid var(--ink-line); padding:7px 12px; cursor:pointer; transition:color .2s, border-color .2s;
+  }
+  .simbtn:hover{ color:var(--mint); border-color:var(--mint); }
+  .scrollcue{ position:absolute; left:50%; bottom:18px; z-index:2; transform:translateX(-50%); font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--paper-dim); display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .scrollcue i{ width:1px; height:34px; background:linear-gradient(var(--mint), transparent); transform-origin:top; animation:cue 1.8s ease-in-out infinite; }
+  @keyframes cue{ 0%{ transform:scaleY(0); opacity:1; } 60%{ transform:scaleY(1); opacity:1; } 100%{ transform:scaleY(1); opacity:0; } }
+
+  /* buttons: shine sweep */
+  .btn{ position:relative; overflow:hidden; }
+  .btn::after{ content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform:skewX(-20deg); transition:left .6s ease; pointer-events:none; }
+  .btn:hover::after{ left:120%; }
+
+  /* section tags draw in */
+  .js .tag.rv::before{ width:0; transition:width .8s ease .3s; }
+  .js .tag.rv.in::before{ width:28px; }
+
+  /* journey: signal travelling along the loop, live stage glow */
+  .loop::before{
+    content:""; position:absolute; top:-1px; left:0; right:0; height:2px; z-index:4; pointer-events:none;
+    background:linear-gradient(90deg, transparent, var(--mint), transparent) no-repeat; background-size:180px 2px;
+    animation:glint 5s linear infinite;
+  }
+  @keyframes glint{ from{ background-position:-180px 0; } to{ background-position:calc(100% + 180px) 0; } }
+  @keyframes nowglow{ 0%,100%{ box-shadow:0 0 0 0 rgba(255,203,5,0); } 50%{ box-shadow:0 0 36px -6px rgba(255,203,5,.45); } }
+  .stage.now{ animation:nowglow 3.6s ease-in-out infinite; }
+
+  /* cards: cursor spotlight + 3D tilt */
+  .glow:hover{ background-image:radial-gradient(380px circle at var(--px,50%) var(--py,50%), rgba(255,203,5,.12), transparent 65%); background-repeat:no-repeat; }
+  .js .rv.tl{ transition:transform .18s ease-out, border-color .3s, opacity .8s; will-change:transform; }
+
+  /* machines: line art draws itself */
+  .js .mach .ln{ stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.8s ease .25s; }
+  .js .mach.in .ln{ stroke-dashoffset:0; }
+
+  /* pipelines: pulse moving through the nodes */
+  @keyframes node{ 0%,14%,100%{ box-shadow:0 0 0 rgba(255,203,5,0); background-color:transparent; } 6%{ box-shadow:0 0 16px rgba(255,203,5,.55); background-color:rgba(255,203,5,.14); border-color:var(--mint); } }
+  .flow span{ animation:node 4.2s ease-in-out infinite; animation-delay:calc(var(--i,0) * .38s); }
+
+  /* pose: scan line + breathing skeleton */
+  @keyframes scan{ from{ transform:translateY(0); } to{ transform:translateY(205px); } }
+  @keyframes bob{ to{ transform:translateY(5px); } }
+  .viz svg .scan{ animation:scan 3.2s ease-in-out infinite alternate; }
+  .viz svg .body{ animation:bob 2.4s ease-in-out infinite alternate; }
+
+  /* stack: chips cascade in */
+  .js .layer-row .chips span{ opacity:0; transform:translateY(8px) scale(.96); transition:opacity .4s ease, transform .4s ease; transition-delay:calc(var(--i,0) * 35ms + 150ms); }
+  .js .layer-row.in .chips span{ opacity:1; transform:none; }
+  .chips span:hover, .teams span:hover{ border-color:var(--mint); color:var(--mint); }
+
+  /* contact: 3D gears + copy */
+  .cgrid{ display:grid; grid-template-columns:1.25fr 1fr; gap:40px; align-items:center; }
+  .gearbox{ position:relative; height:420px; }
+  #gears{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .mailrow{ display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-top:34px; }
+  .mail{ margin-top:0; word-break:normal; overflow-wrap:anywhere; }
+  .copy{ font-family:var(--mono); font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--paper-dim); background:none; border:1px solid var(--ink-line); padding:8px 12px; cursor:pointer; transition:color .2s, border-color .2s; }
+  .copy:hover, .copy.ok{ color:var(--mint); border-color:var(--mint); }
+
+  /* legibility */
+  .viz::after{ font-size:11.5px; }
+  .mach p, .layer-row small, .shot .statbar .nums span{ font-size:12px; }
+
+  /* sim controls, click-to-drop hint, live pipeline strip */
+  .simctl{ position:absolute; right:24px; bottom:16px; z-index:3; display:flex; gap:8px; }
+  .simctl .simbtn{ position:static; }
+  .js .simctl, .js .simhint{ animation:fade 1s ease 1.5s both; }
+  .modebtn .s{ color:var(--mint); } .modebtn .r{ color:var(--paper-dim); }
+  .modebtn[aria-pressed="true"] .s{ color:var(--paper-dim); } .modebtn[aria-pressed="true"] .r{ color:var(--orange); }
+  .simhint{ position:absolute; left:max(24px, calc((100% - 1180px) / 2 + 24px)); bottom:20px; z-index:2; font-family:var(--mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--paper-dim); pointer-events:none; }
+  .simhint b{ color:var(--mint); font-weight:500; }
+  #hero{ cursor:crosshair; }
+  #hero a, #hero button{ cursor:pointer; }
+  #hero .status, #hero p, #hero h1{ cursor:auto; }
+  .pipe{ position:relative; z-index:1; border-top:1px solid var(--ink-line); border-bottom:1px solid var(--ink-line); background:rgba(20,20,20,.75); }
+  .pipe .wrap{ display:grid; grid-template-columns:repeat(3,1fr); }
+  .pstage{ padding:18px 22px; border-left:1px solid var(--ink-line); }
+  .pstage:first-child{ border-left:none; padding-left:0; }
+  .pstage .pl{ font-family:var(--mono); font-size:12px; letter-spacing:.14em; color:var(--paper-dim); display:flex; align-items:center; gap:8px; transition:color .2s; }
+  .pstage .pl i{ width:7px; height:7px; border-radius:50%; background:var(--ink-line); transition:background .2s, box-shadow .2s; }
+  .pstage.on .pl{ color:var(--mint); } .pstage.on .pl i{ background:var(--mint); box-shadow:0 0 10px var(--mint); }
+  .pstage.warn .pl{ color:var(--orange); } .pstage.warn .pl i{ background:var(--orange); box-shadow:0 0 10px var(--orange); }
+  .pstage .pv{ font-family:'Space Grotesk',sans-serif; font-weight:500; font-size:20px; margin-top:8px; font-variant-numeric:tabular-nums; }
+  .pstage .ps{ font-family:var(--mono); font-size:12px; color:var(--paper-dim); margin-top:3px; letter-spacing:.04em; min-height:1.6em; }
+  /* digital twin panel */
+  .twin{ margin-top:26px; border:1px solid var(--ink-line); background:var(--ink-soft); display:grid; grid-template-columns:1fr 120px 1fr; align-items:center; }
+  .twin .side{ padding:20px 22px 14px; align-self:stretch; }
+  .twin .side.sim{ --lag:.45s; background-image:linear-gradient(rgba(245,245,242,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(245,245,242,.055) 1px, transparent 1px); background-size:22px 22px; }
+  .twin .lab{ font-family:var(--mono); font-size:12px; letter-spacing:.12em; color:var(--amber); }
+  .twin .sim .lab{ color:var(--paper); }
+  .twin svg{ width:100%; max-width:330px; height:auto; display:block; margin:6px auto 0; color:var(--amber); overflow:visible; }
+  .twin .sim svg{ color:var(--paper); }
+  .twin .ln{ fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+  .twin .sim .ln{ stroke-dasharray:5 4; opacity:.85; }
+  .twin .gnd{ stroke:var(--ink-line); stroke-width:1.5; }
+  .twin .boom{ transform-box:view-box; transform-origin:150px 90px; animation:tboom 5s ease-in-out infinite; animation-delay:var(--lag,0s); }
+  .twin .stick{ transform-box:view-box; transform-origin:256px 56px; animation:tstick 5s ease-in-out infinite; animation-delay:var(--lag,0s); }
+  .twin .bkt{ transform-box:view-box; transform-origin:266px 108px; animation:tbkt 5s ease-in-out infinite; animation-delay:var(--lag,0s); }
+  @keyframes tboom{ 0%,100%{ transform:rotate(0deg); } 50%{ transform:rotate(-13deg); } }
+  @keyframes tstick{ 0%,100%{ transform:rotate(0deg); } 35%{ transform:rotate(16deg); } 70%{ transform:rotate(-12deg); } }
+  @keyframes tbkt{ 0%,100%{ transform:rotate(0deg); } 40%{ transform:rotate(-28deg); } 75%{ transform:rotate(22deg); } }
+  .twin .link{ display:flex; flex-direction:column; align-items:center; gap:9px; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--paper-dim); }
+  .twin .link i{ display:block; width:100%; height:1px; position:relative; background:repeating-linear-gradient(90deg, rgba(245,245,242,.3) 0 4px, transparent 4px 8px); }
+  .twin .link i::after{ content:""; position:absolute; top:-2.5px; left:0; width:6px; height:6px; border-radius:50%; background:var(--mint); animation:tfw 1.8s linear infinite; }
+  .twin .link i.bw::after{ background:var(--paper); animation-name:tbw; }
+  @keyframes tfw{ from{ left:0; } to{ left:calc(100% - 6px); } }
+  @keyframes tbw{ from{ left:calc(100% - 6px); } to{ left:0; } }
+  .twin .cap{ grid-column:1 / -1; border-top:1px solid var(--ink-line); padding:12px 22px; font-family:var(--mono); font-size:12px; color:var(--paper-dim); letter-spacing:.04em; }
+  @media (max-width:600px){
+    .twin{ grid-template-columns:1fr 46px 1fr; }
+    .twin .side{ padding:14px 10px 10px; }
+    .twin .lab{ font-size:10.5px; letter-spacing:.06em; }
+    .twin .link{ font-size:0; gap:12px; }
+    .twin .cap{ padding:12px 14px; }
+  }
+  @media (prefers-reduced-motion:reduce){ .twin .boom, .twin .stick, .twin .bkt, .twin .link i::after{ animation:none; } }
+
+  .minimap{ position:absolute; right:24px; top:84px; width:150px; height:170px; z-index:2; background:rgba(10,10,10,.66); border:1px solid var(--ink-line); pointer-events:none; }
+  .js .minimap{ animation:fade 1s ease 1.5s both; }
+  .no3d .pipe, .no3d .modebtn, .no3d .simhint, .no3d .minimap{ display:none; }
+  @media (max-width:600px){
+    .minimap{ right:auto; left:12px; top:auto; bottom:48px; width:92px; height:104px; }
+    .simctl{ gap:6px; }
+    .simctl .simbtn{ padding:6px 8px; font-size:10.5px; letter-spacing:.06em; }
+    .simctl{ right:12px; bottom:10px; }
+    .simhint{ left:auto; right:12px; bottom:48px; font-size:10.5px; max-width:190px; text-align:right; line-height:1.5; }
+    .pipe .wrap{ grid-template-columns:1fr; }
+    .pstage{ border-left:none; border-top:1px solid var(--ink-line); padding:12px 0; }
+    .pstage:first-child{ border-top:none; }
+    .pstage .pv{ font-size:17px; }
+  }
+
+  .paused *, .paused *::before, .paused *::after{ animation-play-state:paused !important; }
+
+  @media (max-width:900px){
+    .scrollcue{ display:none; }
+    .cgrid{ grid-template-columns:1fr; gap:10px; }
+    .gearbox{ height:280px; }
+  }
+  @media (max-width:600px){
+    .brand span{ display:none; }
+    nav .wrap{ padding:0 16px; }
+    .brand{ margin-right:12px; }
+    nav ul{ gap:11px; overflow-x:auto; scrollbar-width:none; }
+    nav ul::-webkit-scrollbar{ display:none; }
+    nav li a{ font-size:12.5px; }
+    .simbtn{ right:12px; bottom:10px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .js #hero .status, .js #hero .tagline, .js #hero h1, .js #hero .sub, .js #hero .cta, .js .hud, .js .simbtn, .js .scrollcue,
+    .loop::before, .stage.now, .flow span, .viz svg .scan, .viz svg .body, .scrollcue i{ animation:none; }
+    #hero .wrap{ transform:none; opacity:1; }
+    .js .layer-row .chips span{ opacity:1; transform:none; transition:none; }
+    .js .mach .ln{ stroke-dashoffset:0; transition:none; }
+    .js .tag.rv::before{ width:28px; transition:none; }
+    .btn::after{ display:none; }
   }
 </style>
+<script>document.documentElement.className = 'js';</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0A'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23FFCB05' stroke-width='5' stroke-dasharray='3.5 3.57'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none' stroke='%23FFCB05' stroke-width='2'/%3E%3C/svg%3E" />
 </head>
 <body>
 
+<a class="skip" href="#journey">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
 <nav>
   <div class="wrap">
-    <a href="#hero" class="brand"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="gear" data-gear="9,9,5.6,8.4,8"/></svg>Sunil Mallela</a>
+    <a href="#hero" class="brand" aria-label="Sunil Mallela, back to top"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="gear" data-gear="9,9,5.6,8.4,8"/></svg><span>Sunil Mallela</span></a>
     <ul>
       <li><a href="#journey">Journey</a></li>
       <li><a href="#mission">Mission</a></li>
       <li><a href="#work">Work</a></li>
       <li><a href="#stack">Stack</a></li>
+      <li><a href="#education">Honors</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </div>
@@ -298,7 +481,7 @@
 <header id="hero">
   <canvas id="sim" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="status">● OCT 2026 <b>Senior Software Engineer, AI</b> · Autonomous Systems · Caterpillar Inc.</div>
+    <div class="status">● NOW <b>Senior Software Engineer, AI</b> · Autonomous Systems · Caterpillar Inc.</div>
     <p class="tagline">Award-winning engineer building the AI behind autonomous machines.</p>
     <h1>From <span class="o">steel</span> to <em>software</em> to autonomy.</h1>
     <p class="sub">I started as a <strong>mechanical engineer</strong>, spent years building <strong>backend systems and generative AI</strong>, and now I'm bringing both to <strong>autonomous machines</strong>, where hardware meets intelligence.</p>
@@ -312,8 +495,25 @@
     <div>PLAN <b id="hudPlan">PATH CLEAR</b></div>
     <div>ACT <b>TRACKING</b></div>
     <div>OBSTACLES IN RANGE <b id="hudObs">0</b></div>
+    <div>MACHINES TRACKED <b id="hudMach">0</b></div>
+    <div>WORLD <b id="hudMode">SIM · IDEAL</b></div>
+  </div>
+  <a class="scrollcue" href="#journey" aria-label="Scroll to the journey section">SCROLL<i></i></a>
+  <canvas class="minimap" id="minimap" aria-hidden="true"></canvas>
+  <div class="simhint" aria-hidden="true"><b>▸</b> Click or tap the road to drop a rock</div>
+  <div class="simctl">
+    <button class="simbtn modebtn" id="viewToggle" type="button" aria-pressed="false" aria-label="Switch between the full world view and only what the LiDAR has seen"><span class="s">World</span> / <span class="r">Lidar</span></button>
+    <button class="simbtn modebtn" id="modeToggle" type="button" aria-pressed="false" aria-label="Switch the simulation between ideal sim and noisy real-world sensing"><span class="s">Sim</span> / <span class="r">Real</span></button>
+    <button class="simbtn" id="simToggle" type="button" aria-pressed="false">❚❚ Pause sim</button>
   </div>
 </header>
+
+<!-- live perceive / plan / act readout, driven by the hero simulation -->
+<div class="pipe" aria-hidden="true"><div class="wrap">
+  <div class="pstage on" id="pS"><div class="pl"><i></i>01 PERCEIVE</div><div class="pv"><span id="pPts">0</span> points · <span id="pObj">0</span> objects</div><div class="ps" id="pSsub">LiDAR sweep · confidence 0.99</div></div>
+  <div class="pstage on" id="pP"><div class="pl"><i></i>02 PLAN</div><div class="pv" id="pPlan">Cruise</div><div class="ps" id="pPsub">path clear</div></div>
+  <div class="pstage on" id="pA"><div class="pl"><i></i>03 ACT</div><div class="pv"><span id="pSteer">steer 0.0°</span> · <span id="hudSpd">24 KM/H</span></div><div class="ps" id="pAsub">control latency 8 ms</div></div>
+</div></div>
 
 <!-- JOURNEY -->
 <section id="journey">
@@ -350,7 +550,7 @@
         <div class="role">Integrate · Autonomy</div>
         <h3>Autonomous systems</h3>
         <div class="yr">Oct 2026 to Present</div>
-        <p>Senior Software Engineer, AI, at Caterpillar Inc. in the Autonomous Systems division. Starting October 2026, where machines, software and AI meet, and where my mechanical roots finally count.</p>
+        <p>Senior Software Engineer, AI, at Caterpillar Inc. in the Autonomous Systems division since October 2026. This is where machines, software and AI meet, and where my mechanical roots finally count.</p>
       </div>
     </div>
     <div class="closed rv">⟲ LOOP CLOSED <span>I began with the machine. Now I'm giving it a mind.</span></div>
@@ -362,7 +562,7 @@
   <div class="wrap">
     <div class="tag rv">The mission</div>
     <h2 class="rv">Building autonomy into machines that move the world.</h2>
-    <p class="lead rv">At Caterpillar I'll be working on autonomous systems for the company's products. It's a role that needs someone fluent in both the physical machine and the software that drives it.</p>
+    <p class="lead rv">At Caterpillar I work on autonomous systems for the company's products. It's a role that needs someone fluent in both the physical machine and the software that drives it.</p>
 
     <div class="grid4">
       <div class="card rv">
@@ -378,7 +578,7 @@
       <div class="card rv">
         <div class="k">// 03</div>
         <h3>Work across disciplines</h3>
-        <p>Autonomy is a team sport. I'll partner with the groups that make it real:</p>
+        <p>Autonomy is a team sport. I partner with the groups that make it real:</p>
         <div class="teams"><span>Robotics</span><span>Simulation</span><span>Automation</span><span>Software dev</span></div>
       </div>
       <div class="card rv">
@@ -430,6 +630,38 @@
       </div>
     </div>
     <p class="mnote">// Heavy machinery in the real world, where software has to be as robust as the steel.</p>
+
+    <!-- digital twin: the same machine, real and simulated, with the twin a beat behind -->
+    <div class="twin rv" role="img" aria-label="An excavator beside its dashed digital twin, which mirrors its motion a moment later">
+      <div class="side">
+        <div class="lab">PHYSICAL MACHINE</div>
+        <svg viewBox="0 0 310 160" aria-hidden="true">
+          <line class="gnd" x1="10" y1="148" x2="300" y2="148"/>
+          <rect class="ln" x="42" y="116" width="150" height="30" rx="15"/>
+          <circle class="ln" cx="60" cy="131" r="7"/><circle class="ln" cx="174" cy="131" r="7"/>
+          <path class="ln" d="M52 116 L52 82 L150 82 L162 116"/>
+          <path class="ln" d="M112 82 L112 50 L152 50 L166 82"/>
+          <g class="boom"><path class="ln" d="M150 90 L212 36 L256 56"/>
+            <g class="stick"><path class="ln" d="M256 56 L266 108"/>
+              <path class="ln bkt" d="M266 108 L292 116 L282 134 L256 122 Z"/></g></g>
+        </svg>
+      </div>
+      <div class="link"><span>telemetry</span><i class="fw"></i><i class="bw"></i><span>policy</span></div>
+      <div class="side sim">
+        <div class="lab">DIGITAL TWIN · SIM</div>
+        <svg viewBox="0 0 310 160" aria-hidden="true">
+          <line class="gnd" x1="10" y1="148" x2="300" y2="148"/>
+          <rect class="ln" x="42" y="116" width="150" height="30" rx="15"/>
+          <circle class="ln" cx="60" cy="131" r="7"/><circle class="ln" cx="174" cy="131" r="7"/>
+          <path class="ln" d="M52 116 L52 82 L150 82 L162 116"/>
+          <path class="ln" d="M112 82 L112 50 L152 50 L166 82"/>
+          <g class="boom"><path class="ln" d="M150 90 L212 36 L256 56"/>
+            <g class="stick"><path class="ln" d="M256 56 L266 108"/>
+              <path class="ln bkt" d="M266 108 L292 116 L282 134 L256 122 Z"/></g></g>
+        </svg>
+      </div>
+      <p class="cap">// Train in simulation, deploy on steel. The twin learns the move first, then mirrors the real machine a beat behind.</p>
+    </div>
   </div>
 </section>
 
@@ -462,8 +694,9 @@
       </div>
       <div class="viz" data-label="17-POINT POSE">
         <svg viewBox="0 0 200 220" fill="none" stroke="#FFCB05" stroke-width="1.5" stroke-linecap="round">
-          <g opacity=".7"><path d="M100 40 L100 90 M100 60 L65 80 L50 120 M100 60 L135 80 L150 120 M100 90 L80 150 L75 205 M100 90 L120 150 L125 205"/></g>
-          <g fill="#FF5A36" stroke="none">
+          <line class="scan" x1="30" y1="12" x2="170" y2="12" opacity=".8"/>
+          <g class="body" opacity=".7"><path d="M100 40 L100 90 M100 60 L65 80 L50 120 M100 60 L135 80 L150 120 M100 90 L80 150 L75 205 M100 90 L120 150 L125 205"/></g>
+          <g class="body" fill="#FF5A36" stroke="none">
             <circle cx="100" cy="30" r="4.5"/><circle cx="92" cy="26" r="2.5"/><circle cx="108" cy="26" r="2.5"/>
             <circle cx="65" cy="80" r="4"/><circle cx="135" cy="80" r="4"/><circle cx="50" cy="120" r="4"/><circle cx="150" cy="120" r="4"/>
             <circle cx="100" cy="60" r="3"/><circle cx="100" cy="90" r="4"/><circle cx="80" cy="150" r="4"/><circle cx="120" cy="150" r="4"/>
@@ -504,19 +737,23 @@
         <div class="chips"><span>3DEXPERIENCE</span><span>3DSwymer</span><span>Mechanical design</span><span>Prototyping</span></div>
       </div>
       <div class="layer-row rv">
-        <div><small>Layer 2 · Backbone</small><h3>Systems &amp; data</h3></div>
+        <div><small>Layer 2 · Perception</small><h3>Autonomy &amp; robotics AI</h3></div>
+        <div class="chips"><span>LiDAR</span><span>Point cloud processing</span><span>NVIDIA Isaac Sim</span></div>
+      </div>
+      <div class="layer-row rv">
+        <div><small>Layer 3 · Backbone</small><h3>Systems &amp; data</h3></div>
         <div class="chips"><span>Python</span><span>Java (Spring Boot)</span><span>Rust</span><span>Node.js</span><span>Kafka</span><span>Redis</span><span>PostgreSQL</span><span>Apache Spark</span></div>
       </div>
       <div class="layer-row rv">
-        <div><small>Layer 3 · Perception</small><h3>Inference &amp; optimization</h3></div>
+        <div><small>Layer 4 · Inference</small><h3>Inference &amp; optimization</h3></div>
         <div class="chips"><span>PyTorch</span><span>ONNX</span><span>TensorRT</span><span>Triton</span><span>CUDA</span><span>vLLM</span><span>TGI</span><span>FlashAttention</span><span>LoRA / QLoRA</span><span>DeepSpeed</span></div>
       </div>
       <div class="layer-row rv">
-        <div><small>Layer 4 · Reasoning</small><h3>Generative &amp; agentic AI</h3></div>
+        <div><small>Layer 5 · Reasoning</small><h3>Generative &amp; agentic AI</h3></div>
         <div class="chips"><span>RAG</span><span>Agentic AI</span><span>MCP</span><span>Tool calling</span><span>Prompt engineering</span><span>LLM evaluation</span><span>LangChain</span><span>LangGraph</span><span>LlamaIndex</span><span>DSPy</span></div>
       </div>
       <div class="layer-row rv">
-        <div><small>Layer 5 · Operations</small><h3>Cloud, MLOps &amp; retrieval</h3></div>
+        <div><small>Layer 6 · Operations</small><h3>Cloud, MLOps &amp; retrieval</h3></div>
         <div class="chips"><span>AWS</span><span>Kubernetes</span><span>Docker</span><span>CI/CD</span><span>MLflow</span><span>Weights &amp; Biases</span><span>Airflow</span><span>Ray</span><span>ChromaDB</span><span>Pinecone</span><span>FAISS</span><span>Weaviate</span><span>Milvus</span><span>Prometheus</span><span>Grafana</span><span>Datadog</span></div>
       </div>
     </div>
@@ -557,8 +794,8 @@
         <figure class="shot merged rv">
           <div class="ph"><img src="photos/apssdc-award-presentation.webp" width="425" height="453" loading="lazy" alt="Sunil Mallela, as team leader, receiving the award from the APSSDC chairman" /></div>
           <div class="statbar" role="img" aria-label="7th position among 250 plus projects from 27 countries, top 10 projects globally">
-            <div class="big">7<sup>th</sup></div>
-            <div class="nums"><span><b>27</b>countries</span><span><b>250+</b>projects</span><span><b>17</b>winners</span></div>
+            <div class="big"><span data-count="7">7</span><sup>th</sup></div>
+            <div class="nums"><span><b data-count="27">27</b>countries</span><span><b data-count="250" data-suffix="+">250+</b>projects</span><span><b data-count="17">17</b>winners</span></div>
           </div>
           <figcaption><b>Dassault Systèmes, Project of the Year 2020</b>Our multitasking seed sowing machine placed 7th in the international competition and was voted among the top 10 projects globally. Here I am accepting the team's award as team leader from Mr Madhusudan Reddy, Chairman of APSSDC.</figcaption>
         </figure>
@@ -569,15 +806,21 @@
 
 <!-- CONTACT -->
 <section id="contact">
-  <div class="wrap">
-    <div class="tag rv">Open channel</div>
-    <h2 class="rv">Let's build machines that think.</h2>
-    <p class="lead rv">Always happy to talk autonomy, applied AI, or the unusual path from mechanical design to machine intelligence.</p>
-    <a class="mail rv" href="mailto:sunilmallela992199@gmail.com">sunilmallela992199@gmail.com</a>
-    <div class="links rv">
-      <a href="https://www.linkedin.com/in/sunil-mallela-8441bb160" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a href="https://github.com/sunilsai114" target="_blank" rel="noopener">GitHub ↗</a>
+  <div class="wrap cgrid">
+    <div>
+      <div class="tag rv">Open channel</div>
+      <h2 class="rv">Let's build machines that think.</h2>
+      <p class="lead rv">Always happy to talk autonomy, applied AI, or the unusual path from mechanical design to machine intelligence.</p>
+      <div class="mailrow rv">
+        <a class="mail" href="mailto:sunilmallela992199@gmail.com">sunilmallela992199@gmail.com</a>
+        <button class="copy" id="copyMail" type="button" data-copy="sunilmallela992199@gmail.com">Copy</button>
+      </div>
+      <div class="links rv">
+        <a href="https://www.linkedin.com/in/sunil-mallela-8441bb160" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://github.com/sunilsai114" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
     </div>
+    <div class="gearbox rv" aria-hidden="true"><canvas id="gears"></canvas></div>
   </div>
 </section>
 
@@ -586,7 +829,7 @@
 
 <script src="vendor/three.min.js"></script>
 <script>
-
+var SIM = { paused:false, sp:0 };
 
 /* ---------- 3D autonomy simulation (Three.js) with 2D fallback ---------- */
 (function(){
@@ -598,17 +841,17 @@
   try{
     if(typeof THREE === 'undefined') throw 0;
     renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true, alpha:true });
-  }catch(e){ sim2D(); return; }
+  }catch(e){ document.documentElement.classList.add('no3d'); sim2D(); return; }
 
   var small = window.innerWidth < 700;
   var YEL = 0xFFCB05, ORG = 0xFF5A36, WHT = 0xF5F5F2, BG = 0x0A0A0A;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   var scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(BG, 22, 68);
+  scene.fog = new THREE.Fog(BG, 26, 78);
   var camera = new THREE.PerspectiveCamera(50, 1, 0.1, 120);
 
   /* ----- terrain point cloud ----- */
-  var COLS = small ? 41 : 61, ROWS = small ? 60 : 90, DX = 0.8, DZ = 0.9, SPAN = ROWS * DZ, ZNEAR = -70;
+  var COLS = small ? 41 : 61, ROWS = small ? 60 : 90, DX = 0.8, DZ = 0.9, SPAN = ROWS * DZ, ZNEAR = small ? -43 : -70;   /* the shorter phone terrain has to reach back under the truck */
   var N = COLS * ROWS, bx = new Float32Array(N), bz = new Float32Array(N), bh = new Float32Array(N);
   var pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
   function smooth(a, b, x){ x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
@@ -636,21 +879,71 @@
     g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, thresh || 20), new THREE.LineBasicMaterial({ color: edgeColor || YEL })));
     return g;
   }
+  function prof(pts, w){            /* side profile [z,y] extruded across the width */
+    var sh = new THREE.Shape();
+    pts.forEach(function(p, i){ if(i) sh.lineTo(p[0], p[1]); else sh.moveTo(p[0], p[1]); });
+    sh.closePath();
+    var geo = new THREE.ExtrudeGeometry(sh, { depth: w, amount: w, bevelEnabled: false });
+    geo.translate(0, 0, -w / 2); geo.rotateY(-Math.PI / 2);
+    return geo;
+  }
   function buildTruck(withLidar){
+    /* generic ultra-class mining haul truck, front faces -z */
     var g = new THREE.Group(), ws = [];
-    var chassis = part(new THREE.BoxGeometry(2.0, 0.45, 5.6)); chassis.position.set(0, 1.25, 0); g.add(chassis);
-    var bed = part(new THREE.BoxGeometry(2.5, 1.3, 3.6)); bed.position.set(0, 2.15, 0.9); bed.rotation.x = 0.13; g.add(bed);
-    var cab = part(new THREE.BoxGeometry(2.1, 1.1, 1.4)); cab.position.set(0, 2.05, -2.15); g.add(cab);
-    var visor = part(new THREE.BoxGeometry(2.3, 0.18, 1.7)); visor.position.set(0, 2.72, -2.15); g.add(visor);
-    [[-1.35, -1.9], [1.35, -1.9], [-1.35, 1.9], [1.35, 1.9]].forEach(function(w){
-      var wg = new THREE.Group(); wg.position.set(w[0], 0.95, w[1]);
-      var cyl = part(new THREE.CylinderGeometry(0.95, 0.95, 0.65, 14), null, YEL, 25); cyl.rotation.z = Math.PI / 2;
-      wg.add(cyl); g.add(wg); ws.push(wg);
+    function box(w, h, d, x, y, z){ var p = part(new THREE.BoxGeometry(w, h, d)); p.position.set(x, y, z); g.add(p); return p; }
+    function lines(segs, color, op){
+      var a = new Float32Array(segs.length * 6);
+      segs.forEach(function(s, i){ a.set(s, i * 6); });
+      var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(a, 3));
+      var l = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: op || 1 }));
+      g.add(l); return l;
+    }
+    box(1.5, .5, 6.3, 0, 1.5, 0.05);          /* frame */
+    box(3.7, .45, .5, 0, 1.05, -3.6);         /* bumper */
+    box(2.1, 1.55, 1.2, 0, 2.05, -3.05);      /* engine + radiator */
+    box(3.9, .14, 1.75, 0, 2.88, -2.85);      /* deck */
+    box(1.5, 1.15, 1.3, -1.1, 3.53, -2.7);    /* offset cab */
+    box(1.62, .08, 1.45, -1.1, 4.14, -2.72);  /* cab roof */
+    box(.7, .75, 1.5, 1.25, 1.55, 0);         /* fuel tank */
+    box(.7, .75, 1.5, -1.25, 1.55, 0);        /* hydraulic tank */
+    box(2.3, .9, .9, 0, 1.05, 2.0);           /* rear axle housing */
+    /* dump body: V floor, raised tail, canopy over the cab */
+    /* built as an open tub (walls + floor) so the empty bed reads from behind and above */
+    var wall = [[-1.65, 4.5], [3.3, 4.4], [3.6, 3.3], [0.9, 1.95], [-1.1, 2.15]];
+    [-1.89, 1.89].forEach(function(x){ var w = prof(wall, .12); w.translate(x, 0, 0); g.add(part(w)); });
+    g.add(part(prof([[-1.1, 2.15], [0.9, 1.95], [3.6, 3.3], [3.6, 3.42], [0.9, 2.07], [-1.1, 2.27]], 3.66)));   /* floor */
+    g.add(part(prof([[-1.65, 4.5], [-1.5, 4.5], [-0.98, 2.22], [-1.1, 2.15]], 3.66)));                          /* front wall */
+    g.add(part(prof([[-3.6, 4.5], [-1.5, 4.5], [-1.55, 4.3], [-3.6, 4.3]], 3.9)));                              /* canopy */
+    var det = [];
+    [-0.6, 0.5, 1.6, 2.7].forEach(function(z){   /* side ribs */
+      var fy = z < 0.9 ? 2.15 - (z + 1.1) * 0.1 : 1.95 + (z - 0.9) * 0.5;
+      det.push([1.96, fy, z, 1.96, 4.42, z], [-1.96, fy, z, -1.96, 4.42, z]);
+    });
+    [1.5, 1.8, 2.1, 2.4, 2.7].forEach(function(y){ det.push([-0.95, y, -3.66, 0.95, y, -3.66]); });  /* grille */
+    det.push([-0.3, 3.6, -3.7, 1.9, 3.6, -3.7], [1.9, 3.6, -3.7, 1.9, 3.6, -2.0]);                    /* handrail */
+    [-0.3, 0.8, 1.9].forEach(function(x){ det.push([x, 2.95, -3.7, x, 3.6, -3.7]); });
+    det.push([1.9, 2.95, -2.0, 1.9, 3.6, -2.0]);
+    det.push([1.6, 0.85, -3.87, 0.2, 2.9, -3.87], [1.15, 0.85, -3.87, -0.25, 2.9, -3.87]);            /* access ladder */
+    for(var rg = 1; rg < 6; rg++){ var rt = rg / 6; det.push([1.6 - 1.4 * rt, 0.85 + 2.05 * rt, -3.87, 1.15 - 1.4 * rt, 0.85 + 2.05 * rt, -3.87]); }
+    det.push([0.95, 1.6, 0.9, 0.95, 2.5, -0.6], [-0.95, 1.6, 0.9, -0.95, 2.5, -0.6]);                 /* hoist cylinders */
+    lines(det, YEL, .75);
+    /* lights */
+    var headMat = new THREE.MeshBasicMaterial({ color: WHT }), tailMat = new THREE.MeshBasicMaterial({ color: ORG });
+    [[1.45, 1.05, -3.87, headMat], [-1.45, 1.05, -3.87, headMat], [0.55, 1.55, 3.22, tailMat], [-0.55, 1.55, 3.22, tailMat]].forEach(function(p){
+      var m = new THREE.Mesh(new THREE.BoxGeometry(.3, .16, .05), p[3]); m.position.set(p[0], p[1], p[2]); g.add(m);
+    });
+    /* tyres: single fronts, dual rears */
+    [[-1.7, -2.2, .75], [1.7, -2.2, .75], [-1.05, 2.0, .62], [-1.75, 2.0, .62], [1.05, 2.0, .62], [1.75, 2.0, .62]].forEach(function(w){
+      var wg = new THREE.Group(); wg.position.set(w[0], 1.05, w[1]);
+      var tyre = part(new THREE.CylinderGeometry(1.05, 1.05, w[2], 22), null, YEL, 25); tyre.rotation.z = Math.PI / 2;
+      var hub = part(new THREE.CylinderGeometry(.55, .55, w[2] + .06, 8), null, YEL, 20); hub.rotation.z = Math.PI / 2;
+      wg.add(tyre); wg.add(hub); g.add(wg); ws.push(wg);
     });
     if(withLidar){
       var l = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8), new THREE.MeshBasicMaterial({ color: WHT }));
-      l.position.set(0, 3.0, -2.15); g.add(l);
+      l.position.set(0, 4.72, -3.45); g.add(l);
     }
+    g.scale.set(0.85, 0.85, 0.85);
     return { g: g, wheels: ws };
   }
   var built = buildTruck(true), truck = built.g, wheels = built.wheels;
@@ -663,8 +956,22 @@
 
   /* ----- obstacles ----- */
   var obstacles = [];
+  /* point clusters used by the LiDAR-only view */
+  function surfPts(a, n, cx, cy, cz, w, h, d){
+    for(var k = 0; k < n; k++){
+      var p = [(Math.random() - .5) * w, (Math.random() - .5) * h, (Math.random() - .5) * d], ax = Math.floor(Math.random() * 3);
+      p[ax] = (Math.random() < .5 ? -.5 : .5) * (ax === 0 ? w : ax === 1 ? h : d);
+      a.push(cx + p[0], cy + p[1], cz + p[2]);
+    }
+  }
+  function makeCloud(a, color){
+    var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3));
+    var pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: color, size: .17, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true }));
+    pts.visible = false; return pts;
+  }
+  var boxGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
   var rockMat = new THREE.MeshBasicMaterial({ color: 0x1a0d09, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
-  function addObstacle(z){
+  function addObstacle(z, ux){     /* ux set = dropped by the visitor: falls in and pops up */
     var s = 0.9 + Math.random() * 0.9, geo = new THREE.IcosahedronGeometry(s, 0);
     var g = new THREE.Group();
     g.add(new THREE.Mesh(geo, rockMat));
@@ -672,8 +979,14 @@
     var mark = new THREE.Mesh(new THREE.RingGeometry(s * 1.5, s * 1.7, 4), new THREE.MeshBasicMaterial({ color: ORG, transparent: true, opacity: 0, side: THREE.DoubleSide }));
     mark.rotation.x = -Math.PI / 2; mark.rotation.z = Math.PI / 4; mark.position.y = -s * 0.55 + 0.1;
     g.add(mark);
-    var o = { g: g, x: (Math.random() * 2 - 1) * 3.4, z: z, s: s, mark: mark, seen: 0 };
+    var o = { g: g, x: ux !== undefined ? ux : -0.2 - Math.random() * 1.8, pop: ux !== undefined ? 0 : 1,   /* rocks sit just left of centre: the truck swerves right, and they stay clear of the headline */ z: z, s: s, mark: mark, seen: 0 };
     g.position.set(o.x, s * 0.55, z); g.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+    /* detection box that locks on when the LiDAR sees the rock */
+    o.box = new THREE.LineSegments(boxGeo, new THREE.LineBasicMaterial({ color: ORG, transparent: true, opacity: 0 }));
+    o.box.position.set(o.x, s * 0.55, z); scene.add(o.box);
+    var rp = [];
+    for(var rk = 0; rk < 40; rk++){ var ru = Math.random() * 2 - 1, rv = Math.random() * 6.283, rw = Math.sqrt(1 - ru * ru) * s; rp.push(Math.cos(rv) * rw, ru * s, Math.sin(rv) * rw); }
+    o.cloud = makeCloud(rp, ORG); o.cloud.position.set(o.x, s * 0.55, z); o.om = 0; scene.add(o.cloud);
     scene.add(g); obstacles.push(o);
   }
   function seedObstacles(){
@@ -681,13 +994,81 @@
   }
   seedObstacles();
 
+  /* ----- work sites: excavators loading parked haul trucks beside the haul road ----- */
+  var TAN = 0xB08A4A, TX = 9, EX = 15.1, sites = [], tmpV = new THREE.Vector3();
+  function pbox(parent, w, h, d, x, y, z){ var p = part(new THREE.BoxGeometry(w, h, d)); p.position.set(x, y, z); parent.add(p); return p; }
+  function buildExcavator(){
+    var g = new THREE.Group(), upper = new THREE.Group(), boom = new THREE.Group(), stick = new THREE.Group(), bucket = new THREE.Group();
+    pbox(g, .95, .9, 4.8, -1.45, .45, 0); pbox(g, .95, .9, 4.8, 1.45, .45, 0);   /* tracks */
+    pbox(g, 2.0, .45, 2.2, 0, .85, 0);                                            /* carbody */
+    g.add(upper);
+    pbox(upper, 3.1, 1.4, 3.3, 0, 1.85, 0.65);                                    /* house + counterweight */
+    pbox(upper, 1.1, 1.8, 1.4, -0.95, 2.05, -1.6);                                /* cab */
+    boom.position.set(0.35, 1.9, -1.0); upper.add(boom);
+    pbox(boom, .5, .55, 6, 0, 0, -3);
+    stick.position.set(0, 0, -6); boom.add(stick);
+    pbox(stick, .38, .42, 3, 0, 0, -1.5);
+    bucket.position.set(0, 0, -3); stick.add(bucket);
+    bucket.add(part(prof([[0.2, 0.2], [0.2, -0.5], [-0.5, -1.0], [-1.2, -0.7], [-1.0, 0.2]], 1.3)));
+    return { g: g, upper: upper, boom: boom, stick: stick, bucket: bucket };
+  }
+  /* dig, lift, swing, dump, swing back: [phase, swing (1 = pile, 0 = truck), boom, stick, bucket] */
+  var KF = [[0, 1, .30, -1.05, .3], [.16, 1, .20, -1.5, -.5], [.30, 1, .75, -1.25, -.9], [.48, 0, 1.0, -.9, -.9], [.54, 0, 1.0, -.9, -.9],
+            [.66, 0, 1.0, -.8, .9], [.74, 0, 1.0, -.9, .3], [.92, 1, .45, -1.0, .3], [1, 1, .30, -1.05, .3]];
+  function pose(st, ph){
+    var j = 0; while(j < KF.length - 2 && ph > KF[j + 1][0]) j++;
+    var A = KF[j], B = KF[j + 1], u = smooth(A[0], B[0], ph);
+    var sw = A[1] + (B[1] - A[1]) * u, a = A[2] + (B[2] - A[2]) * u, s = A[3] + (B[3] - A[3]) * u;
+    st.upper.rotation.y = st.th + (st.td - st.th) * sw;
+    st.boom.rotation.x = a; st.stick.rotation.x = s - a; st.bucket.rotation.x = A[4] + (B[4] - A[4]) * u;
+  }
+  function addSite(base, m, off){
+    var g = new THREE.Group(), wf = new THREE.Group(), ex = buildExcavator(), pt = buildTruck(false).g;
+    g.add(wf);                       /* wf = the "ground truth" wireframes, hidden in the LiDAR-only view */
+    pt.position.set(m * TX, 0, 0); wf.add(pt);
+    var heap = part(new THREE.ConeGeometry(1.4, 1.3, 7), null, TAN, 1); heap.position.set(m * TX, 3.0, 0.8); wf.add(heap);
+    ex.g.position.set(m * EX, 0, 0); wf.add(ex.g);
+    var th = m * Math.PI / 2, td = m * (Math.PI / 2 + 1.9);
+    var pile = part(new THREE.ConeGeometry(2.6, 1.9, 8), null, TAN, 1);
+    pile.position.set(m * EX - Math.sin(td) * 7.6, 0.95, -Math.cos(td) * 7.6); wf.add(pile);
+    /* LiDAR returns off the site: points on the truck, the excavator and the pile */
+    var cp = [];
+    surfPts(cp, 150, m * TX, 1.95, 0, 3.3, 3.8, 6.1); surfPts(cp, 120, m * EX, 1.8, 0, 3.6, 3.4, 4.8);
+    for(var ck = 0; ck < 60; ck++){ var ct = Math.random(), ca = Math.random() * 6.283, cr = 2.6 * (1 - ct); cp.push(pile.position.x + Math.cos(ca) * cr, 1.9 * ct, pile.position.z + Math.sin(ca) * cr); }
+    var cloud = makeCloud(cp, WHT); g.add(cloud);
+    /* white lock-on boxes: the LiDAR tracks other machines too */
+    var boxMat = new THREE.LineBasicMaterial({ color: WHT, transparent: true, opacity: 0 });
+    var tb = new THREE.LineSegments(boxGeo, boxMat); tb.position.set(m * TX, 1.95, 0); tb.scale.set(3.9, 4.1, 6.8); g.add(tb);
+    var eb = new THREE.LineSegments(boxGeo, boxMat); eb.position.set(m * EX, 1.9, 0); eb.scale.set(4.6, 3.9, 5.4); g.add(eb);
+    scene.add(g);
+    sites.push({ g: g, base: base, m: m, off: off, th: th, td: td, upper: ex.upper, boom: ex.boom, stick: ex.stick, bucket: ex.bucket, boxMat: boxMat, tb: tb, eb: eb, wf: wf, cloud: cloud, om: 0, px: pile.position.x, pz: pile.position.z, seen: 0, soilT: 0 });
+    /* level a pad in the terrain under the site */
+    for(var i = 0; i < N; i++){
+      var d = Math.abs(((bz[i] - base + SPAN * 1.5) % SPAN) - SPAN / 2);
+      var w = smooth(12, 9, d) * smooth(5.5, 7.5, bx[i] * m);
+      bh[i] = bh[i] * (1 - w) - 0.1 * w;
+    }
+  }
+  if(small) addSite(SPAN * 0.5, -1, 0);
+  else { addSite(SPAN / 6, 1, 0); addSite(SPAN / 2, 1, 0.37); addSite(SPAN * 5 / 6, 1, 0.71); }
+
+  /* soil falling from the buckets */
+  var SN = 160, spp = new Float32Array(SN * 3), spc = new Float32Array(SN * 3), svy = new Float32Array(SN), salive = new Uint8Array(SN), snext = 0;
+  for(var sq = 0; sq < SN; sq++) spp[sq * 3 + 1] = -50;
+  var soilGeo = new THREE.BufferGeometry();
+  soilGeo.setAttribute('position', new THREE.BufferAttribute(spp, 3));
+  soilGeo.setAttribute('color', new THREE.BufferAttribute(spc, 3));
+  var soil = new THREE.Points(soilGeo, new THREE.PointsMaterial({ size: .3, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
+  soil.frustumCulled = false; scene.add(soil);
+  var hudMach = document.getElementById('hudMach');
+
   /* ----- planned path ----- */
   function pathX(z){
     var x = 0;
     for(var i = 0; i < obstacles.length; i++){
       var o = obstacles[i];
       if(Math.abs(o.x) > 3.0) continue;
-      var d = (z - o.z) / (3.4 + o.s), w = Math.exp(-d * d), target = o.x - (o.x >= 0 ? 1 : -1) * (2.9 + o.s * .5);
+      var d = (z - o.z) / (3.4 + o.s), w = Math.exp(-d * d), target = o.x - (o.x >= 0 ? 1 : -1) * (3.9 + o.s * .5);
       x += (target - x) * w;
     }
     return Math.max(-5.2, Math.min(5.2, x));
@@ -698,33 +1079,78 @@
   pline.frustumCulled = false; scene.add(pline);
 
   /* ----- loop ----- */
-  var scroll = 0, sweep = 0, tx = 0, yaw = 0, last = 0, visible = true, mx = 0, my = 0, SPEED = 7;
+  /* ----- LiDAR sweep sector (fan on the ground) ----- */
+  var SEG = 20, WEDGE = 0.8, spos = new Float32Array((SEG + 2) * 3), scol = new Float32Array((SEG + 2) * 3), sidx = [];
+  scol[0] = .28; scol[1] = .22; scol[2] = .01;
+  for(var sg = 0; sg <= SEG; sg++){
+    var sa = -WEDGE * (sg / SEG), sf = Math.pow(1 - sg / SEG, 2), sv = (sg + 1) * 3;
+    spos[sv] = Math.cos(sa) * RANGE; spos[sv + 2] = Math.sin(sa) * RANGE;
+    scol[sv] = .5 * sf; scol[sv + 1] = .4 * sf; scol[sv + 2] = .02 * sf;
+    if(sg < SEG) sidx.push(0, sg + 1, sg + 2);
+  }
+  var sgeo = new THREE.BufferGeometry();
+  sgeo.setAttribute('position', new THREE.BufferAttribute(spos, 3));
+  sgeo.setAttribute('color', new THREE.BufferAttribute(scol, 3));
+  sgeo.setIndex(sidx);
+  var sector = new THREE.Mesh(sgeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  sector.position.y = 0.06; sector.frustumCulled = false; scene.add(sector);
+
+  /* ----- LiDAR rays from the sensor head ----- */
+  var RN = 16, rpos = new Float32Array(RN * 6), rgeo = new THREE.BufferGeometry();
+  rgeo.setAttribute('position', new THREE.BufferAttribute(rpos, 3));
+  var rays = new THREE.LineSegments(rgeo, new THREE.LineBasicMaterial({ color: YEL, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false }));
+  rays.frustumCulled = false; scene.add(rays);
+
+  /* ----- dust kicked up by the rear wheels ----- */
+  var DN = 90, dpos = new Float32Array(DN * 3), dcol = new Float32Array(DN * 3), dvx = new Float32Array(DN), dvy = new Float32Array(DN), dlife = new Float32Array(DN), dnext = 0;
+  for(var dd = 0; dd < DN; dd++) dpos[dd * 3 + 1] = -50;
+  var dgeo = new THREE.BufferGeometry();
+  dgeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+  dgeo.setAttribute('color', new THREE.BufferAttribute(dcol, 3));
+  var dust = new THREE.Points(dgeo, new THREE.PointsMaterial({ size: .34, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true }));
+  dust.frustumCulled = false; scene.add(dust);
+
+  var hudSpd = document.getElementById('hudSpd');
+  var scroll = 0, sweep = 0, tx = 0, yaw = 0, last = 0, visible = true, mx = 0, my = 0, SPEED = 7, intro = 0, spdT = 0, dustT = 0, rb = 0, flashT = 0, uiT = 0, sv = 0, mem = new Float32Array(N), TAU = Math.PI * 2;
+  var el = function(id){ return document.getElementById(id); };
+  var pPts = el('pPts'), pObj = el('pObj'), pSsub = el('pSsub'), pP = el('pP'), pPlan = el('pPlan'), pPsub = el('pPsub'), pA = el('pA'), pSteer = el('pSteer'), pAsub = el('pAsub'), hudMode = el('hudMode');
   function layout(){
     var W = hero.clientWidth, H = W <= 600 ? 400 : hero.clientHeight;
     renderer.setSize(W, H, true);
     camera.aspect = W / H; camera.updateProjectionMatrix();
+    mapSize();
   }
   function setCam(){
     var W = hero.clientWidth, phone = W <= 600, narrow = W < 900;
-    var cx = phone ? 5 : narrow ? 3 : 4, cy = phone ? 7.5 : narrow ? 10 : 9.5, cz = phone ? 20 : narrow ? 24 : 18;
-    camera.position.set(cx + mx * 1.5, cy - my * .8, cz);
-    if(phone) camera.lookAt(-0.8, 0.8, -5); else camera.lookAt(narrow ? -0.5 : -10.5, narrow ? 10 : 0.5, -8);
+    /* desktop: sit behind-left of the truck and look up the road, so the work sites on the right stay in frame as they pass */
+    var cx = phone ? 5 : narrow ? 3 : -3, cy = phone ? 7.5 : narrow ? 10 : 10.5, cz = phone ? 20 : narrow ? 24 : 21;
+    /* fly-in on load, then lift and pull back as the visitor scrolls away */
+    var k = Math.pow(1 - Math.min(1, intro), 3), sp = SIM.sp;
+    camera.position.set(cx + mx * 1.5 + k * 7, cy - my * .8 + k * 11 + sp * 5, cz + k * 18 + sp * 7);
+    if(phone) camera.lookAt(-0.8, 0.8, -5); else if(narrow) camera.lookAt(-0.5, 10, -8); else camera.lookAt(-1.7, 0.5, -9);
   }
   function step(dt){
     scroll += SPEED * calm * dt; sweep += 1.25 * calm * dt;
+    rb += ((SIM.real ? 1 : 0) - rb) * Math.min(1, dt * 3);   /* 0 = ideal sim, 1 = noisy real-world sensing */
+    if(flashT > 0) flashT -= dt;
+    sv += ((SIM.sense ? 1 : 0) - sv) * 0.12;                  /* 0 = full world, 1 = only what the LiDAR has seen */
+    dust.visible = soil.visible = !SIM.sense;
     var i, o;
     /* obstacles */
-    for(i = 0; i < obstacles.length; i++){ o = obstacles[i]; o.z += SPEED * calm * dt; o.g.position.z = o.z; }
-    for(i = obstacles.length - 1; i >= 0; i--){ if(obstacles[i].z > 14){ scene.remove(obstacles[i].g); obstacles.splice(i, 1); } }
+    for(i = 0; i < obstacles.length; i++){ o = obstacles[i]; o.z += SPEED * calm * dt; o.g.position.z = o.z; o.box.position.z = o.z;
+      if(o.pop < 1){ o.pop = Math.min(1, o.pop + dt * 3); var ps = 1 - Math.pow(1 - o.pop, 3); o.g.scale.set(ps, ps, ps); o.g.position.y = o.s * 0.55 + (1 - ps) * 5; }
+    }
+    for(i = obstacles.length - 1; i >= 0; i--){ if(obstacles[i].z > 14){ scene.remove(obstacles[i].g); scene.remove(obstacles[i].box); scene.remove(obstacles[i].cloud); obstacles.splice(i, 1); } }
     var minZ = obstacles.reduce(function(m, o){ return Math.min(m, o.z); }, 0);
     while(minZ > -68){ minZ -= 24 + Math.random() * 10; addObstacle(minZ); }
 
     /* truck follows the planned path */
     var targetX = pathX(-1.5);
     tx += (targetX - tx) * Math.min(1, dt * 3);
-    var heading = -Math.atan((pathX(-6) - pathX(0)) / 6);
+    var heading = -Math.atan((pathX(-6) - pathX(0)) / 6) + Math.sin(scroll * 2.3) * 0.02 * rb;
     yaw += (heading - yaw) * Math.min(1, dt * 4);
-    truck.position.set(tx, 0, 0); truck.rotation.y = yaw;
+    truck.position.set(tx, Math.sin(scroll * 1.3) * 0.035, 0); truck.rotation.y = yaw;
+    truck.rotation.z = Math.sin(scroll * 0.9) * 0.008 + (targetX - tx) * 0.02;
     ring.position.x = tx;
     wheels.forEach(function(w){ w.rotation.x -= SPEED * calm * dt / .95; });
 
@@ -733,7 +1159,7 @@
     pgeo.attributes.position.needsUpdate = true; pline.computeLineDistances();
 
     /* terrain: scroll + LiDAR wedge */
-    var ang = sweep % (Math.PI * 2), inRange = 0, avoiding = false;
+    var ang = sweep % (Math.PI * 2), inRange = 0, avoiding = false, inR = 0, noisy = rb > 0.01 && dt > 0, nz = rb * 0.2;
     for(i = 0; i < N; i++){
       var z = ZNEAR + ((bz[i] + scroll) % SPAN), x = bx[i], h = bh[i];
       pos[i * 3] = x; pos[i * 3 + 1] = h; pos[i * 3 + 2] = z;
@@ -743,8 +1169,20 @@
         var da = (ang - a + Math.PI * 2) % (Math.PI * 2);
         if(da < 0.8) lit = 1 - da / 0.8;
       }
-      var b = 0.26 + (h + 1) * 0.12;
-      col[i * 3] = b + lit * (1 - b); col[i * 3 + 1] = b + lit * (0.8 - b); col[i * 3 + 2] = b + lit * (0.02 - b);
+      var b = 0.26 + (h + 1) * 0.12, hit = dist < RANGE;
+      if(noisy){   /* real sensors: jittery returns, and some never come back */
+        pos[i * 3] += (Math.random() - .5) * nz; pos[i * 3 + 1] += (Math.random() - .5) * nz * 1.6; pos[i * 3 + 2] += (Math.random() - .5) * nz;
+        if(Math.random() < 0.16 * rb){ b = 0.02; lit = 0; hit = false; }
+      }
+      if(hit) inR++;
+      /* each point remembers when the sweep last hit it, then fades over about five seconds */
+      if(lit > 0.55 && hit) mem[i] = 1; else if(mem[i] > 0) mem[i] = Math.max(0, mem[i] - dt * 0.2);
+      var cr = b + lit * (1 - b), cg = b + lit * (0.8 - b), cb = b + lit * (0.02 - b);
+      if(sv > 0.01){
+        var mv = mem[i] * 0.85;
+        cr += (mv + lit * (1 - mv) - cr) * sv; cg += (mv * 0.86 + lit * (0.8 - mv * 0.86) - cg) * sv; cb += (mv * 0.5 + lit * (0.02 - mv * 0.5) - cb) * sv;
+      }
+      col[i * 3] = cr; col[i * 3 + 1] = cg; col[i * 3 + 2] = cb;
     }
     tgeo.attributes.position.needsUpdate = true; tgeo.attributes.color.needsUpdate = true;
 
@@ -753,17 +1191,174 @@
       var d = Math.hypot(o.x - tx, o.z), seen = d < RANGE;
       if(seen){ inRange++; if(o.z > -14 && o.z < 3) avoiding = true; }
       o.seen += ((seen ? 1 : 0) - o.seen) * Math.min(1, dt * 5);
-      o.mark.material.opacity = o.seen * (0.55 + 0.35 * Math.sin(last / 180 + i));
+      o.mark.material.opacity = o.seen * (0.55 + 0.35 * Math.sin(scroll * 0.8 + i));
+      var bs = o.s * 2.3 * (1.35 - 0.35 * o.seen);
+      o.box.scale.set(bs, bs, bs); o.box.material.opacity = o.seen * 0.9;
+      /* LiDAR-only view: swap the wireframe for the returns the sweep last got off it */
+      var oa = Math.atan2(o.z, o.x - tx); if(oa < 0) oa += TAU;
+      if(seen && (ang - oa + TAU) % TAU < 0.8) o.om = 1; else o.om = Math.max(0, o.om - dt * 0.2);
+      o.g.visible = !SIM.sense; o.cloud.visible = sv > 0.01; o.cloud.position.z = o.z; o.cloud.material.opacity = sv * o.om;
+      /* real mode: the estimate lags and wobbles around the true rock */
+      o.box.position.x = o.x + Math.sin(scroll * 2.9 + i * 1.7) * 0.35 * rb;
+      o.box.position.z = o.z - 1.1 * rb + Math.cos(scroll * 2.3 + i) * 0.3 * rb;
     }
-    hudObs.textContent = inRange; hudPlan.textContent = avoiding ? 'REPLANNING' : 'PATH CLEAR';
-    hudPlan.className = avoiding ? 'w' : '';
+    hudObs.textContent = inRange; hudPlan.textContent = flashT > 0 ? 'NEW OBSTACLE' : avoiding ? 'REPLANNING' : 'PATH CLEAR';
+    hudPlan.className = avoiding || flashT > 0 ? 'w' : '';
+    rays.material.opacity = 0.32 * (1 - rb * 0.6 * Math.random());
+    spdT += dt;
+    if(spdT > 0.3 && hudSpd){ spdT = 0; hudSpd.textContent = ((avoiding ? 18 : 24) + Math.round(Math.sin(scroll) * 1.5)) + ' KM/H'; }
+
+    /* work sites: ride with the terrain, run the dig cycle, drop soil */
+    var tracked = 0;
+    for(i = 0; i < sites.length; i++){
+      var st = sites[i], sz = ZNEAR + ((st.base + scroll) % SPAN);
+      st.g.position.z = sz;
+      var ph = (scroll / SPEED / 9 + st.off) % 1;
+      pose(st, ph);
+      var near = Math.hypot(st.m * TX - tx, sz) < RANGE + 3;
+      if(near) tracked += 2;
+      st.seen += ((near ? 1 : 0) - st.seen) * Math.min(1, dt * 4);
+      st.boxMat.opacity = st.seen * 0.55;
+      var sa2 = Math.atan2(sz, st.m * TX - tx); if(sa2 < 0) sa2 += TAU;
+      if(near && (ang - sa2 + TAU) % TAU < 0.8) st.om = 1; else st.om = Math.max(0, st.om - dt * 0.2);
+      st.wf.visible = !SIM.sense; st.cloud.visible = sv > 0.01; st.cloud.material.opacity = sv * st.om;
+      st.tb.position.x = st.m * TX + Math.sin(scroll * 2.1 + i) * 0.4 * rb; st.tb.position.z = -1.1 * rb + Math.cos(scroll * 1.7 + i) * 0.35 * rb;
+      st.eb.position.x = st.m * EX + Math.cos(scroll * 2.4 + i) * 0.4 * rb; st.eb.position.z = -1.1 * rb + Math.sin(scroll * 1.9 + i) * 0.35 * rb;
+      if(ph > 0.56 && ph < 0.69 && sz > -48){
+        st.g.updateMatrixWorld(true); st.bucket.getWorldPosition(tmpV);
+        st.soilT += dt * 70;
+        while(st.soilT >= 1){
+          st.soilT -= 1; var sk = snext; snext = (snext + 1) % SN;
+          spp[sk * 3] = tmpV.x + (Math.random() - .5) * .9; spp[sk * 3 + 1] = tmpV.y - .4; spp[sk * 3 + 2] = tmpV.z + (Math.random() - .5) * .9;
+          svy[sk] = 0; salive[sk] = 1; spc[sk * 3] = .75; spc[sk * 3 + 1] = .58; spc[sk * 3 + 2] = .3;
+        }
+      }
+    }
+    for(i = 0; i < SN; i++){
+      if(!salive[i]) continue;
+      svy[i] -= 9 * dt; spp[i * 3 + 1] += svy[i] * dt; spp[i * 3 + 2] += SPEED * calm * dt;
+      if(spp[i * 3 + 1] < 2.7){ salive[i] = 0; spp[i * 3 + 1] = -50; }
+    }
+    soilGeo.attributes.position.needsUpdate = true; soilGeo.attributes.color.needsUpdate = true;
+    if(hudMach) hudMach.textContent = tracked;
+
+    /* live perceive / plan / act strip */
+    uiT += dt;
+    if(uiT > 0.2 && pPts){
+      uiT = 0;
+      var deg = yaw * 57.3, warn = avoiding || flashT > 0, pt, pd;
+      pPts.textContent = inR.toLocaleString('en-US'); pObj.textContent = inRange + tracked;
+      pSsub.textContent = 'LiDAR sweep · confidence ' + (SIM.real ? (0.8 + 0.1 * Math.sin(scroll * 1.3)).toFixed(2) + ' · returns dropped' : '0.99');
+      if(flashT > 0){ pt = 'New obstacle'; pd = 'detected, recomputing path'; }
+      else if(avoiding){ pt = 'Replanning'; pd = 'swerving ' + (targetX > tx ? 'right' : 'left') + ' around obstacle'; }
+      else { pt = 'Cruise'; pd = tracked ? 'path clear, tracking ' + tracked + ' machines' : 'path clear'; }
+      pPlan.textContent = pt; pPsub.textContent = pd; pP.className = 'pstage ' + (warn ? 'warn' : 'on');
+      pSteer.textContent = 'steer ' + (Math.abs(deg) < 0.05 ? '0.0°' : (deg > 0 ? 'L ' : 'R ') + Math.abs(deg).toFixed(1) + '°');
+      pA.className = 'pstage ' + (Math.abs(deg) > 1.5 ? 'warn' : 'on');
+      pAsub.textContent = 'control latency ' + (SIM.real ? 110 + Math.round(25 * Math.sin(scroll * 1.7)) : 8) + ' ms';
+      hudMode.textContent = SIM.real ? 'REAL · NOISY' : 'SIM · IDEAL'; hudMode.className = SIM.real ? 'w' : '';
+    }
+
+    /* sweep sector + rays */
+    sector.position.x = tx; sector.rotation.y = -ang;
+    var lx = tx - 2.93 * Math.sin(yaw), lz = -2.93 * Math.cos(yaw);
+    for(i = 0; i < RN; i++){
+      var ra = ang - i * 0.05, rr = RANGE * (0.3 + 0.7 * ((i * 7) % RN) / RN), ri = i * 6;
+      rpos[ri] = lx; rpos[ri + 1] = 4.0; rpos[ri + 2] = lz;
+      rpos[ri + 3] = tx + Math.cos(ra) * rr; rpos[ri + 4] = 0.05; rpos[ri + 5] = Math.sin(ra) * rr;
+    }
+    rgeo.attributes.position.needsUpdate = true;
+
+    /* dust */
+    dustT += dt * 45;
+    while(dustT >= 1){
+      dustT -= 1; var dk = dnext; dnext = (dnext + 1) % DN;
+      dpos[dk * 3] = tx + (Math.random() < .5 ? -1.2 : 1.2) + (Math.random() - .5) * .5;
+      dpos[dk * 3 + 1] = 0.25; dpos[dk * 3 + 2] = 2.7 + Math.random() * .6;
+      dvx[dk] = (Math.random() - .5) * 1.2; dvy[dk] = 0.7 + Math.random() * 1.2; dlife[dk] = 1;
+    }
+    for(i = 0; i < DN; i++){
+      if(dlife[i] <= 0) continue;
+      dlife[i] -= dt / 1.5;
+      dpos[i * 3] += dvx[i] * dt; dpos[i * 3 + 1] += dvy[i] * dt; dpos[i * 3 + 2] += SPEED * calm * .75 * dt;
+      var dl = Math.max(0, dlife[i]); dcol[i * 3] = .5 * dl; dcol[i * 3 + 1] = .4 * dl; dcol[i * 3 + 2] = .22 * dl;
+    }
+    dgeo.attributes.position.needsUpdate = true; dgeo.attributes.color.needsUpdate = true;
+    drawMap(ang);
   }
   function frame(t){
     requestAnimationFrame(frame);
     if(!visible) return;
-    var dt = Math.min((t - last) / 1000, 0.05); last = t;
+    var raw = Math.min((t - last) / 1000, 0.05), dt = SIM.paused ? 0 : raw; last = t;
+    intro += raw / 2.8;
     step(dt); setCam(); renderer.render(scene, camera);
   }
+  /* ----- fleet mini-map: top-down view of what the truck is tracking ----- */
+  var mm = el('minimap'), mctx = mm ? mm.getContext('2d') : null, MW = 0, MH = 0, MS = 1;
+  function mapSize(){
+    if(!mctx) return;
+    var r = mm.getBoundingClientRect(), dp = Math.min(window.devicePixelRatio || 1, 2);
+    MW = r.width; MH = r.height; if(!MW) return;
+    mm.width = Math.round(MW * dp); mm.height = Math.round(MH * dp); mctx.setTransform(dp, 0, 0, dp, 0, 0); MS = MH / 63;
+  }
+  function drawMap(ang){
+    if(!mctx || !MW) return;
+    var c = mctx, i, o, X = function(x){ return MW / 2 + x * MS; }, Y = function(z){ return (z + 55) * MS; };
+    c.clearRect(0, 0, MW, MH);
+    c.fillStyle = 'rgba(245,245,242,.05)'; c.fillRect(X(-3.2), 0, 6.4 * MS, MH);                       /* haul road */
+    c.strokeStyle = 'rgba(255,203,5,.35)'; c.lineWidth = 1;
+    c.beginPath(); c.arc(X(tx), Y(0), RANGE * MS, 0, Math.PI * 2); c.stroke();                           /* LiDAR range */
+    c.fillStyle = 'rgba(255,203,5,.16)';
+    c.beginPath(); c.moveTo(X(tx), Y(0)); c.arc(X(tx), Y(0), RANGE * MS, ang - WEDGE, ang); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(245,245,242,.8)'; c.setLineDash([3, 3]); c.beginPath();                        /* planned path */
+    for(i = 0; i < 26; i++){ var pz = 1 - i * 2; if(i) c.lineTo(X(pathX(pz)), Y(pz)); else c.moveTo(X(pathX(pz)), Y(pz)); }
+    c.stroke(); c.setLineDash([]);
+    for(i = 0; i < sites.length; i++){                                                                   /* work sites */
+      var st = sites[i], sz = st.g.position.z, al = 0.3 + 0.7 * st.seen;
+      c.fillStyle = 'rgba(176,138,74,' + al + ')'; c.beginPath(); c.arc(X(st.px), Y(sz + st.pz), 2.4 * MS, 0, Math.PI * 2); c.fill();
+      c.fillStyle = c.strokeStyle = 'rgba(245,245,242,' + al + ')';
+      c.fillRect(X(st.tb.position.x) - 1.6 * MS, Y(sz + st.tb.position.z) - 3 * MS, 3.2 * MS, 6 * MS);
+      var ex = X(st.eb.position.x), ey = Y(sz + st.eb.position.z), sw = st.upper.rotation.y;
+      c.fillRect(ex - 1.8 * MS, ey - 1.8 * MS, 3.6 * MS, 3.6 * MS);
+      c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - Math.sin(sw) * 7 * MS, ey - Math.cos(sw) * 7 * MS); c.stroke();
+    }
+    for(i = 0; i < obstacles.length; i++){                                                               /* rocks */
+      o = obstacles[i];
+      c.fillStyle = 'rgba(255,90,54,' + (0.35 + 0.65 * o.seen) + ')';
+      c.beginPath(); c.arc(X(o.box.position.x), Y(o.box.position.z), Math.max(2, o.s * MS), 0, Math.PI * 2); c.fill();
+    }
+    c.save(); c.translate(X(tx), Y(0)); c.rotate(-yaw);                                                  /* our truck */
+    c.fillStyle = '#FFCB05'; c.fillRect(-1.6 * MS, -3 * MS, 3.2 * MS, 6 * MS); c.restore();
+    c.fillStyle = 'rgba(163,163,163,.9)'; c.font = (MW < 120 ? 8 : 9.5) + 'px JetBrains Mono, monospace'; c.fillText('FLEET MAP', 6, 13);
+  }
+
+  /* click the road to drop a rock: cast the click onto the ground plane */
+  var caster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  hero.addEventListener('click', function(e){
+    if(e.target.closest && e.target.closest('a, button')) return;
+    var r = canvas.getBoundingClientRect();
+    if(e.clientY < r.top || e.clientY > r.bottom) return;
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1));
+    caster.setFromCamera(ndc, camera);
+    var d = caster.ray.direction, o = caster.ray.origin;
+    if(d.y > -0.01) return;
+    var t = -o.y / d.y, px = o.x + d.x * t, pz = o.z + d.z * t;
+    if(Math.abs(px) > 4.5 || pz > -7 || pz < -60 || obstacles.length >= 12) return;
+    addObstacle(pz, Math.max(-2.6, Math.min(2.6, px))); flashT = 1.4;
+  });
+  /* world / LiDAR-only view switch */
+  var viewBtn = document.getElementById('viewToggle');
+  viewBtn.addEventListener('click', function(){
+    SIM.sense = !SIM.sense;
+    viewBtn.setAttribute('aria-pressed', SIM.sense ? 'true' : 'false');
+  });
+  /* sim-to-real switch */
+  var modeBtn = document.getElementById('modeToggle');
+  modeBtn.addEventListener('click', function(){
+    SIM.real = !SIM.real;
+    modeBtn.setAttribute('aria-pressed', SIM.real ? 'true' : 'false');
+    hero.classList.toggle('real', SIM.real);
+  });
   window.addEventListener('mousemove', function(e){ mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
   window.addEventListener('resize', layout);
   if('ResizeObserver' in window) new ResizeObserver(layout).observe(hero);
@@ -836,7 +1431,7 @@ function sim2D(){
   function frame(t){
     requestAnimationFrame(frame);
     if(!visible) return;
-    var dt = Math.min((t-last)/1000, 0.05); last = t;
+    var dt = SIM.paused ? 0 : Math.min((t-last)/1000, 0.05); last = t;
     scroll += 46*calm*dt; sweep += 1.3*calm*dt;
     ctx.clearRect(0,0,W,H);
 
@@ -917,6 +1512,160 @@ function sim2D(){
   resize();
   requestAnimationFrame(frame);
 }
+
+/* ---------- 3D meshing gears (contact section) ---------- */
+(function(){
+  var cv = document.getElementById('gears'); if(!cv) return;
+  var box = cv.parentNode, rnd;
+  try{
+    if(typeof THREE === 'undefined') throw 0;
+    rnd = new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true });
+  }catch(e){ box.style.display = 'none'; return; }
+  rnd.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.4 : 1;
+  var sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, 0.1, 60);
+  var rig = new THREE.Group(); sc.add(rig);
+  var M = 0.3, fill = new THREE.MeshBasicMaterial({ color:0x111111, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1 });
+  function gear(n, color){
+    var rp = n * M / 2, ri = rp - .17, ro = rp + .15, st = Math.PI * 2 / n, sh = new THREE.Shape();
+    for(var i = 0; i < n; i++){
+      var t = i * st;
+      [[t - st * .25, ri], [t - st * .13, ro], [t + st * .13, ro], [t + st * .25, ri]].forEach(function(p, k){
+        var x = Math.cos(p[0]) * p[1], y = Math.sin(p[0]) * p[1];
+        if(i === 0 && k === 0) sh.moveTo(x, y); else sh.lineTo(x, y);
+      });
+    }
+    sh.closePath();
+    var hole = new THREE.Path(); hole.absarc(0, 0, rp * .38, 0, Math.PI * 2, true); sh.holes.push(hole);
+    var geo = new THREE.ExtrudeGeometry(sh, { depth:.5, amount:.5, bevelEnabled:false, curveSegments:20 });
+    geo.translate(0, 0, -.25);
+    var g = new THREE.Group();
+    g.add(new THREE.Mesh(geo, fill));
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), new THREE.LineBasicMaterial({ color:color })));
+    g.userData = { n:n, rp:rp, st:st };
+    rig.add(g);
+    return g;
+  }
+  var A = gear(16, 0xFFCB05); A.position.set(-0.8, 0.35, 0);
+  /* driven gears: placed on A's pitch circle, phased so teeth sit in gaps */
+  function driven(n, color, phi){
+    var g = gear(n, color), d = A.userData.rp + g.userData.rp, fa = (phi / A.userData.st) % 1;
+    if(fa < 0) fa += 1;
+    g.position.set(A.position.x + Math.cos(phi) * d, A.position.y + Math.sin(phi) * d, 0);
+    g.userData.t0 = phi + Math.PI - g.userData.st * (0.5 - fa);
+    return g;
+  }
+  var kids = [driven(10, 0xFF5A36, 0.5), driven(8, 0xF5F5F2, -2.2)];
+  var mx = 0, my = 0, th = 0, last = 0, visible = false;
+  function layout(){
+    var W = box.clientWidth, H = box.clientHeight; if(!W || !H) return;
+    rnd.setSize(W, H, false); cam.aspect = W / H;
+    cam.position.set(0, 0, W / H < 1 ? 15 / (W / H) * 0.95 : 15); cam.updateProjectionMatrix();
+  }
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(!visible) return;
+    var dt = SIM.paused ? 0 : Math.min((t - last) / 1000, 0.05); last = t;
+    th += dt * 0.5 * calm;
+    A.rotation.z = th;
+    kids.forEach(function(g){ g.rotation.z = g.userData.t0 - th * 16 / g.userData.n; });
+    rig.rotation.x += (-0.45 + my * 0.35 - rig.rotation.x) * 0.06;
+    rig.rotation.y += (-0.5 + mx * 0.6 + Math.sin(th * 0.6) * 0.08 - rig.rotation.y) * 0.06;
+    rnd.render(sc, cam);
+  }
+  window.addEventListener('mousemove', function(e){ mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+  window.addEventListener('resize', layout);
+  if('ResizeObserver' in window) new ResizeObserver(layout).observe(box);
+  if('IntersectionObserver' in window) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; }).observe(box); else visible = true;
+  layout(); requestAnimationFrame(frame);
+})();
+
+/* ---------- page interactions ---------- */
+(function(){
+  var root = document.documentElement, hero = document.getElementById('hero'), bar = document.getElementById('progress');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var each = function(sel, fn){ Array.prototype.forEach.call(document.querySelectorAll(sel), fn); };
+
+  /* scroll progress + hero parallax */
+  var ticking = false;
+  function onScroll(){
+    ticking = false;
+    var y = window.scrollY || 0, max = root.scrollHeight - window.innerHeight;
+    bar.style.setProperty('--p', max > 0 ? Math.min(1, y / max) : 0);
+    SIM.sp = Math.min(1, y / (hero.offsetHeight || 1));
+    if(!reduce) hero.style.setProperty('--sp', SIM.sp.toFixed(3));
+  }
+  window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, { passive:true });
+  onScroll();
+
+  /* active nav link */
+  if('IntersectionObserver' in window){
+    var links = {};
+    each('nav li a', function(a){ links[a.getAttribute('href').slice(1)] = a; });
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        for(var k in links) links[k].classList.toggle('active', k === en.target.id);
+      });
+    }, { rootMargin:'-45% 0px -50% 0px' });
+    each('header[id], section[id]', function(s){ spy.observe(s); });
+  }
+
+  /* stagger indexes + self-drawing line art */
+  each('.chips', function(c){ Array.prototype.forEach.call(c.children, function(s, i){ s.style.setProperty('--i', i); }); });
+  each('.flow', function(f){ Array.prototype.forEach.call(f.querySelectorAll('span'), function(s, i){ s.style.setProperty('--i', i); }); });
+  each('.mach .ln', function(el){ el.setAttribute('pathLength', '1'); });
+
+  /* cursor spotlight + 3D tilt */
+  var fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  each('.card, .mach, .shot, .viz', function(el){
+    el.classList.add('glow');
+    if(!fine) return;
+    el.addEventListener('mousemove', function(e){
+      var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--px', (x * 100).toFixed(1) + '%'); el.style.setProperty('--py', (y * 100).toFixed(1) + '%');
+      if(reduce) return;
+      el.style.transitionDelay = '0ms'; el.classList.add('tl');
+      el.style.transform = 'perspective(900px) rotateX(' + ((.5 - y) * 5).toFixed(2) + 'deg) rotateY(' + ((x - .5) * 6).toFixed(2) + 'deg) translateY(-3px)';
+    });
+    el.addEventListener('mouseleave', function(){ el.style.transform = ''; });
+  });
+
+  /* count-up stats */
+  if('IntersectionObserver' in window && !reduce){
+    var cio = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        cio.unobserve(en.target);
+        var el = en.target, end = +el.getAttribute('data-count'), suf = el.getAttribute('data-suffix') || '', t0 = 0;
+        (function tick(t){
+          if(!t0) t0 = t;
+          var p = Math.min(1, (t - t0) / 1300), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(end * e) + suf;
+          if(p < 1) requestAnimationFrame(tick);
+        })(performance.now());
+      });
+    }, { threshold:0.6 });
+    each('[data-count]', function(el){ cio.observe(el); });
+  }
+
+  /* pause / resume all motion */
+  var btn = document.getElementById('simToggle'), spd = document.getElementById('hudSpd');
+  btn.addEventListener('click', function(){
+    SIM.paused = !SIM.paused;
+    btn.setAttribute('aria-pressed', SIM.paused ? 'true' : 'false');
+    btn.textContent = SIM.paused ? '▶ Resume sim' : '❚❚ Pause sim';
+    root.classList.toggle('paused', SIM.paused);
+    if(SIM.paused && spd) spd.textContent = 'HOLD';
+  });
+
+  /* copy email */
+  var cp = document.getElementById('copyMail');
+  cp.addEventListener('click', function(){
+    var done = function(){ cp.textContent = 'Copied'; cp.classList.add('ok'); setTimeout(function(){ cp.textContent = 'Copy'; cp.classList.remove('ok'); }, 1600); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cp.getAttribute('data-copy')).then(done, function(){});
+  });
+})();
 </script>
 </body>
 </html>
