@@ -675,12 +675,12 @@
       <div>
         <div class="layer">Think · Retrieval &amp; reasoning</div>
         <h3>FinSight AI</h3>
-        <p>A retrieval-augmented platform for financial document intelligence that reads SEC filings and earnings reports with hybrid search and real-time streaming analysis. Semantic chunking and reranking pipelines, server-sent events for low-latency inference, and a built-in evaluation harness.</p>
-        <div class="stack">Python · Node.js · ChromaDB · Claude API · BM25</div>
+        <p>A retrieval-augmented platform for financial document intelligence, currently in alpha. It searches filings and earnings reports by keyword (term-frequency similarity plus BM25) and streams the model's answer with server-sent events.</p>
+        <div class="stack">React · Node.js · PostgreSQL · xAI Grok API · BM25</div>
       </div>
       <div class="viz" data-label="PIPELINE">
         <div class="flow">
-          <span>Filings</span><i>→</i><span>Chunk + embed</span><i>→</i><span class="hot">BM25</span><i>+</i><span class="hot">Vector</span><i>→</i><span>Rerank</span><i>→</i><span>LLM</span><i>→</i><span class="hot">SSE stream</span>
+          <span>Filings</span><i>→</i><span>Chunk</span><i>→</i><span class="hot">BM25</span><i>+</i><span class="hot">TF cosine</span><i>→</i><span>LLM</span><i>→</i><span class="hot">SSE stream</span>
         </div>
       </div>
     </article>
@@ -689,8 +689,8 @@
       <div>
         <div class="layer">Sense · Computer vision</div>
         <h3>Acharya: AI fitness coach</h3>
-        <p>A privacy-first coaching platform that reads your form in real time, entirely on-device. 17-point pose estimation, on-device computer vision and context-aware voice feedback. Perception feeds a decision loop, the same shape as an autonomous machine.</p>
-        <div class="stack">Python · TensorFlow.js MoveNet · Claude API · Web Speech API</div>
+        <p>A privacy-first coaching platform that reads your form in real time. 17-point pose estimation runs in the browser, with spoken form cues and optional AI coaching. Perception feeds a decision loop, the same shape as an autonomous machine.</p>
+        <div class="stack">React · TensorFlow.js MoveNet · Groq API · Web Speech API</div>
       </div>
       <div class="viz" data-label="17-POINT POSE">
         <svg viewBox="0 0 200 220" fill="none" stroke="#FFCB05" stroke-width="1.5" stroke-linecap="round">
@@ -713,11 +713,10 @@
         <h3>Enterprise Job Portal</h3>
         <p>A full-stack hiring platform with multi-role access control for enterprise teams.</p>
         <div class="stack">MERN · JWT · RBAC</div>
-        <a class="more" href="https://github.com/sunilsai114/Enterprise-Job-Portal-System" target="_blank" rel="noopener">View repository →</a>
       </div>
       <div class="viz" data-label="ACCESS MODEL">
         <div class="flow">
-          <span>Admin</span><i>·</i><span>Recruiter</span><i>·</i><span>Candidate</span><i>→</i><span class="hot">JWT</span><i>→</i><span class="hot">RBAC</span><i>→</i><span>API</span>
+          <span>Admin</span><i>·</i><span>Employee</span><i>→</i><span class="hot">JWT</span><i>→</i><span class="hot">RBAC</span><i>→</i><span>API</span>
         </div>
       </div>
     </article>
